@@ -16,12 +16,8 @@ const get=id=>document.getElementById(id);
 export const regions={'':'地区未记录',JPN:'日版',USA:'美版',EUR:'欧版',ASI:'亚洲版',CHT:'港台版',TW:'台版',HK:'港版',KOR:'韩版',AUS:'澳版',CHN:'国行版'};
 export const releases=await fetch('./library/releases.json').then(r=>r.json());
 export const catalog=new Map(releases.map(r=>[r.id,r]));
-// Keep the same initial IDs as macOS so transferring a sample backup does not duplicate it.
-const samples = [['metroid.1',219],['animal.1',259],['kong.2',378],['tears.2',399],['odyssey.1',239],['kart.2',428],['breath.1',269]];
 const saved = await readLibrary();
-export const records = saved === null ? samples.filter(([id])=>catalog.has(id)).map(([release,price],i)=>({
-  id:'00000000-0000-4000-8000-'+String(i+1).padStart(12,'0'), release, region:'', currency:'CNY', paid:money(String(price),'CNY')
-})) : saved;
+export const records = saved ?? [];
 for(const release of savedCustomReleases(records))catalog.set(release.id,release);
 export let wish=new URL(location.href).searchParams.get('tab')==='wish';
 export function setWishTab(active){wish=active}

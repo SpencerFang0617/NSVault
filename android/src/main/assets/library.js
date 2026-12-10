@@ -1,6 +1,6 @@
 import {isCustomID,validCustom} from './custom-card.js';
 const uuid = /^[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}$/i;
-export const currencies = ['CNY','HKD','USD','JPY','KRW'];
+export const currencies = ['TWD','HKD','CNY','USD','JPY','KRW'];
 const markets = ['','JPN','USA','EUR','TW','HK','KOR','ASI','AUS','CHN','CHT'];
 const cocoaEpoch = Date.UTC(2001,0,1);
 export const physicalEditionKey = value => (value || '').normalize('NFKC').trim().replace(/\s+/gu,' ').toLowerCase();

@@ -1,12 +1,12 @@
 import Foundation
 
 enum PurchaseCurrency: String, CaseIterable, Codable {
-  case cny = "CNY", hkd = "HKD", usd = "USD", jpy = "JPY", krw = "KRW"
+  case cny = "CNY", twd = "TWD", hkd = "HKD", usd = "USD", jpy = "JPY", krw = "KRW"
 
   static func preferred(for language: GameTitleLanguage) -> Self {
     switch language {
     case .simplified: return .cny
-    case .traditional: return .hkd
+    case .traditional: return .twd
     case .english: return .usd
     case .japanese: return .jpy
     case .korean: return .krw

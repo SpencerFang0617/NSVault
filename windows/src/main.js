@@ -172,6 +172,7 @@ function rebuild(){
     if(!wishlist)$('cards').replaceChildren(...cards);
   }
   $('collectionSummary').textContent=sidebarSummary(visible);
+  $('empty').textContent=t(rows.some(r=>Boolean(r.wish)===wish)?'无匹配结果':wish?'心愿单为空':'收藏为空');
   $('empty').hidden=visible.length>0;$('catalogSearch').hidden=!query.term||visible.length>0;
   $('catalogSearch').onclick=()=>openEditor({query:$('search').value});
   for(const id of ['open','editRow','removeRow','prev','next'])$(id).disabled=!visible.length;
@@ -186,7 +187,7 @@ function rebuild(){
   if(visible.length)select(initial);
   else{
     $('wishContent').replaceChildren(tag('p',t(query.term?'没有匹配的心愿':'心愿单为空')));
-    $('title').textContent=t('收藏中没有匹配的卡带');$('counter').textContent=$('english').textContent='';$('pricePanel').hidden=true;
+    $('title').textContent=t(query.term||(gen&&!wish)?'收藏中没有匹配的卡带':'收藏为空');$('counter').textContent=$('english').textContent='';$('pricePanel').hidden=true;
   }
 }
 import {showAlbum,closeAlbum,dismissAlbumLayer} from '../../android/src/main/assets/album.js';
