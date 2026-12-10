@@ -139,7 +139,7 @@ def check(browser, url):
     page.locator('#confirmAction').click()
     page.locator('#search').fill('Imported edition')
     expect(page.locator('#list .row')).to_have_count(0)
-    for locale,currency in [('English','USD'),('日本語','JPY'),('한국어','KRW'),('繁體中文','HKD'),('简体中文','CNY')]:
+    for locale,currency in [('English','USD'),('日本語','JPY'),('한국어','KRW'),('繁體中文','TWD'),('简体中文','CNY')]:
         page.locator('#settingsOpen').click()
         page.locator('#language').click()
         expect(page.locator('#settingsHome')).to_be_hidden()

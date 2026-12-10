@@ -1,22 +1,23 @@
-# NS Vault Windows 0.5.0
+# NS Vault Windows 0.5.1
 
-[下载 Windows 0.5.0 x64 安装程序](https://github.com/GuLu-Mi/NSVault/releases/download/v0.5.0/NSVault-Windows-0.5.0-x64-setup.exe)。装过预览版可直接运行安装程序升级。
+[下載 Windows 0.5.1 x64 安裝程式](https://github.com/SpencerFang0617/NSVault/releases/download/v0.5.1/NSVault-Windows-0.5.1-x64-setup.exe)。已安裝舊版可直接執行安裝程式升級。
 
-陈列架初次打开时有七张可编辑的示例卡带。在左侧切换陈列架和心愿单，或从顶部进入发售时间线。左右拖动、滚动鼠标或按方向键可以切换展示的卡带，点击居中卡带可查看 3D 模型。
+展示架初次開啟時有七張可編輯的範例卡匣。在左側切換「展示架」與「願望清單」，或從頂部進入「發售時間軸」。左右拖曳、滾動滑鼠滾輪或按方向鍵可切換展示的卡匣，點選置中卡匣可檢視 3D 模型。
 
-添加卡带可按游戏名、别名、实体版本或卡号搜索。收藏可记录实付价、目标价、购买日期、渠道和备注。心愿转入收藏后会保留实体版本和目标价。
+新增卡匣可依遊戲名稱、別名、實體版本或卡匣編號搜尋。收藏可記錄實付價、目標價、購買日期、通路與備註；從願望清單轉入收藏時會保留實體版本與目標價。
 
-设置中可调整外观、语言、封面和声音，检测更新或打开项目主页。导入备份时，先预览新增记录数，再与已有收藏和心愿合并。三端可交换 JSON 备份。
+設定中可調整外觀、語言、封面顯示方式與操作音效、檢查更新或開啟專案首頁。匯入備份時會先預覽新增筆數，再與現有收藏及願望清單合併。
 
-## Windows x64 构建
+## Windows x64 建置
 
-需要 Go 1.22+、Node.js 22.12 或更高版本、Python 3 和 Pillow、Rust MSVC 工具链、Visual Studio C++ Build Tools 及 WebView2。从项目根目录用 Git Bash 运行以下命令，下载卡面资源并构建。
+需要 Go 1.22+、Node.js 22.12 或更高版本、Python 3 與 Pillow、Rust MSVC 工具鏈、Visual Studio C++ Build Tools 及 WebView2。從專案根目錄使用 Git Bash 執行以下指令，下載封面資源並建置（若在英文語系 Windows 環境執行，請先設定 `PYTHONUTF8=1`）：
 
 ```shell
+export PYTHONUTF8=1
 bash macOS/prepare-covers.sh
 cd windows
 npm ci
 npm run tauri -- build --target x86_64-pc-windows-msvc --bundles nsis
 ```
 
-安装程序在 `src-tauri/target/x86_64-pc-windows-msvc/release/bundle/nsis/`。正式发布时，使用 `vX.Y.Z` 标签，将安装包命名为 `NSVault-Windows-X.Y.Z-x64-setup.exe` 上传至 GitHub Release。Windows 客户端会在冷启动和手动检测时查找新版，并在启动安装程序前核对附件的 SHA-256。
+安裝程式位於 `src-tauri/target/x86_64-pc-windows-msvc/release/bundle/nsis/`。正式發佈時可使用 `vX.Y.Z` 標籤觸發 GitHub Actions 自動打包並上傳至 GitHub Release（產物命名為 `NSVault-Windows-X.Y.Z-x64-setup.exe`）。Windows 用戶端會在冷啟動與手動檢查時查找新版，並在啟動安裝程式前核對檔案的 SHA-256。
