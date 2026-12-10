@@ -5,6 +5,7 @@ const images=new Map();
 function readImage(url){
  return new Promise((resolve,reject)=>{
   const image=new Image();
+  if(url.startsWith('http://vault-cover.localhost/'))image.crossOrigin='anonymous';
   image.onload=()=>resolve(image);
   image.onerror=()=>reject(new Error('Card image failed to load'));
   image.src=url;
@@ -13,6 +14,10 @@ function readImage(url){
 const offlineAsset=window.VaultLibrary?.bundledAsset||
  (window.frameElement?.id==='calendar'?window.parent.VaultLibrary?.bundledAsset:null);
 async function coverURL(url){
+ if(!url.startsWith('data:')&&window.__TAURI_INTERNALS__){
+  const match=url.match(/^(?:\.\/)?library\/((?:thumbs\/)?(?:art|fan-art)\/[^/]+\.webp)$/);
+  if(match)return 'http://vault-cover.localhost/'+match[1];
+ }
  if(!offlineAsset||url.startsWith('data:'))return url;
  const data=await offlineAsset(url);
  if(typeof data!=='string'||!data)throw Error('Bundled cover is missing');
@@ -236,7 +241,10 @@ class VaultFace extends HTMLElement{
     picture.style.objectFit=crop&&!art?.whole?'cover':'fill';
     const url=release.custom?.cover?'data:image/jpeg;base64,'+release.custom.cover:path?base+path:'';
     if(url){
-     coverURL(url).catch(()=>url).then(source=>{picture.src=source});
+     coverURL(url).catch(()=>url).then(source=>{
+      if(source.startsWith('http://vault-cover.localhost/'))picture.crossOrigin='anonymous';
+      picture.src=source;
+     });
      picture.onerror=()=>picture.remove();
      fallback.append(picture);
     }

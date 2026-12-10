@@ -27,7 +27,14 @@ const phrases={
  '关闭详情':['關閉詳情','Close details','詳細を閉じる','상세 닫기'],
  '3D 卡带，按住鼠标左键拖动或使用方向键旋转，双击复位':['3D 卡匣，按住滑鼠左鍵拖曳或使用方向鍵旋轉，連按兩下復位','3D cartridge. Drag with the left mouse button or use arrow keys to rotate, double-click to reset.','3Dカード。左ドラッグまたは矢印キーで回転、ダブルクリックでリセットします。','3D 카트리지. 마우스 왼쪽 버튼으로 드래그하거나 화살표 키로 회전하고, 더블클릭하면 초기화됩니다.'],
  '已入手，转入收藏':['已入手，轉入收藏','Acquired, move to collection','購入済みにしてコレクションへ','구매 완료, 컬렉션으로 이동'],
- '关闭设置':['關閉設定','Close settings','設定を閉じる','설정 닫기']
+ '关闭设置':['關閉設定','Close settings','設定を閉じる','설정 닫기'],
+ '封面图库':['封面圖庫','Cover artwork pack','カバー画像パック','커버 아트워크 팩'],
+ '下载封面图库':['下載封面圖庫','Download covers','カバーをダウンロード','커버 다운로드'],
+ '重新下载':['重新下載','Re-download','再ダウンロード','다시 다운로드'],
+ '封面图库已就绪':['封面圖庫已就緒','Cover artwork ready','カバー画像の準備完了','커버 이미지 준비 완료'],
+ '正在从 GitHub 下载并验证封面图库…':['正在從 GitHub 下載並驗證封面圖庫…','Downloading and verifying covers from GitHub…','GitHub からカバー画像をダウンロードして検証中…','GitHub에서 커버를 다운로드하고 검증하는 중…'],
+ '封面图库尚未下载（可离线使用卡匣文字封面）':['尚未下載封面圖庫（可點擊右側下載）','Covers not downloaded yet (tap button to fetch)','カバー画像が未ダウンロードです','커버 이미지가 아직 다운로드되지 않았습니다'],
+ '封面图库下载失败，请检查网络后重试。':['封面圖庫下載失敗，請檢查網路連線後再試一次。','Failed to download covers. Check your connection and try again.','カバー画像のダウンロードに失敗しました。通信状況を確認してください。','커버 다운로드에 실패했습니다. 네트워크를 확인한 뒤 다시 시도해 주세요.']
 };
 const aliases={
  '卡匣收藏室':'卡带收藏室',
@@ -94,7 +101,9 @@ const aliases={
  '購買通路（選填）':'购买渠道（选填）',
  '備註（選填）':'备注（选填）',
  '自訂卡匣':'自定义卡带',
- '儲存':'保存'
+ '儲存':'保存',
+ '封面圖庫':'封面图库',
+ '下載封面圖庫':'下载封面图库'
 };
 const position=['zh-Hant','en','ja','ko'].indexOf(language);
 export function t(key){

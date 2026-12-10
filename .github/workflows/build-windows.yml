@@ -110,8 +110,8 @@ jobs:
       - name: Install Windows frontend dependencies
         run: (cd windows && npm ci)
 
-      - name: Build Windows installer (NSIS)
-        run: (cd windows && npm run tauri -- build --target x86_64-pc-windows-msvc --bundles nsis)
+      - name: Build Windows installer (MSI)
+        run: (cd windows && npm run tauri -- build --target x86_64-pc-windows-msvc --bundles msi)
 
       - name: Run Rust unit tests
         run: (cd windows/src-tauri && cargo test --target x86_64-pc-windows-msvc)
@@ -121,12 +121,13 @@ jobs:
           set -euo pipefail
           version=$(node -p "require('./windows/package.json').version")
           mkdir -p .build/artifacts/portable/binaries
-          installer=$(find windows/src-tauri/target/x86_64-pc-windows-msvc/release/bundle/nsis -maxdepth 1 -name '*.exe' | head -n 1)
+          installer=$(find windows/src-tauri/target/x86_64-pc-windows-msvc/release/bundle/msi -maxdepth 1 -name '*.msi' | head -n 1)
           test -n "$installer"
-          cp "$installer" ".build/artifacts/NSVault-Windows-${version}-x64-setup.exe"
+          cp "$installer" ".build/artifacts/NSVault-Windows-${version}-x64.msi"
+          (cd windows/public/library && tar -cf "../../../.build/artifacts/NSVault-Windows-${version}-covers.tar" art fan-art thumbs/art thumbs/fan-art)
           cp "windows/src-tauri/target/x86_64-pc-windows-msvc/release/nsvault-preview.exe" ".build/artifacts/portable/"
           cp "windows/src-tauri/binaries/vault-sync.exe" ".build/artifacts/portable/binaries/"
-          sha256sum ".build/artifacts/NSVault-Windows-${version}-x64-setup.exe" ".build/artifacts/portable/nsvault-preview.exe" ".build/artifacts/portable/binaries/vault-sync.exe" > .build/artifacts/SHA256SUMS.txt
+          sha256sum ".build/artifacts/NSVault-Windows-${version}-x64.msi" ".build/artifacts/NSVault-Windows-${version}-covers.tar" ".build/artifacts/portable/nsvault-preview.exe" ".build/artifacts/portable/binaries/vault-sync.exe" > .build/artifacts/SHA256SUMS.txt
           cat .build/artifacts/SHA256SUMS.txt
 
       - name: Upload Windows build artifacts
@@ -143,12 +144,14 @@ jobs:
           set -euo pipefail
           tag="${GITHUB_REF_NAME}"
           version="${tag#v}"
-          setup=".build/artifacts/NSVault-Windows-${version}-x64-setup.exe"
-          test -f "$setup"
+          msi=".build/artifacts/NSVault-Windows-${version}-x64.msi"
+          covers=".build/artifacts/NSVault-Windows-${version}-covers.tar"
+          test -f "$msi"
+          test -f "$covers"
           if gh release view "$tag" --repo "${{ github.repository }}" >/dev/null 2>&1; then
-            gh release upload "$tag" "$setup" ".build/artifacts/SHA256SUMS.txt" --repo "${{ github.repository }}" --clobber
+            gh release upload "$tag" "$msi" "$covers" ".build/artifacts/SHA256SUMS.txt" --repo "${{ github.repository }}" --clobber
           else
-            gh release create "$tag" "$setup" ".build/artifacts/SHA256SUMS.txt" \
+            gh release create "$tag" "$msi" "$covers" ".build/artifacts/SHA256SUMS.txt" \
               --repo "${{ github.repository }}" \
               --title "NS Vault $version" \
               --generate-notes

@@ -1,6 +1,8 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 #[cfg(windows)]
+mod covers;
+#[cfg(windows)]
 mod updates;
 #[cfg(windows)]
 mod sync_service;
@@ -32,8 +34,29 @@ fn main() {
     let builder = tauri::Builder::default();
     #[cfg(windows)]
     let builder = builder.manage(updates::UpdateState::default())
+        .manage(covers::CoverSyncState::default())
         .manage(sync_service::LocalSync::default())
         .manage(AlbumWindowState::default())
+        .register_uri_scheme_protocol("vault-cover", |ctx, request| {
+            let path = request.uri().path();
+            if let Some(bytes) = covers::read_cover(ctx.app_handle(), path) {
+                tauri::http::Response::builder()
+                    .status(200)
+                    .header("Content-Type", "image/webp")
+                    .header("Access-Control-Allow-Origin", "*")
+                    .header("Cross-Origin-Resource-Policy", "cross-origin")
+                    .header("X-Content-Type-Options", "nosniff")
+                    .header("Cache-Control", "public, max-age=86400")
+                    .body(bytes)
+                    .unwrap()
+            } else {
+                tauri::http::Response::builder()
+                    .status(404)
+                    .header("Access-Control-Allow-Origin", "*")
+                    .body(Vec::new())
+                    .unwrap()
+            }
+        })
         .on_page_load(|webview, page| {
             if matches!(page.event(), tauri::webview::PageLoadEvent::Started) {
                 webview.state::<AlbumWindowState>().0.store(false, Ordering::Relaxed);
@@ -65,7 +88,7 @@ fn main() {
             })?;
             entry_link::attach(app)
         })
-        .invoke_handler(tauri::generate_handler![set_album_preview_open, sync_service::local_sync, updates::check_update, updates::install_update, entry_link::take_entry_link, export::save_json_export])
+        .invoke_handler(tauri::generate_handler![set_album_preview_open, sync_service::local_sync, updates::check_update, updates::install_update, covers::covers_status, covers::download_covers, entry_link::take_entry_link, export::save_json_export])
         .plugin(tauri::plugin::Builder::<_, ()>::new("project-link")
         .on_navigation(|_, url| {
             if matches!(url.host_str(),Some("tauri.localhost" | "localhost" | "127.0.0.1")) || !matches!(url.scheme(), "https" | "http") {

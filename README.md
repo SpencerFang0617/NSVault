@@ -2,13 +2,15 @@
 
 一套用來管理 Nintendo Switch 與 Nintendo Switch 2 實體卡匣的收藏工具，可在展示架上瀏覽收藏、旋轉檢視 3D 卡匣背面，或將想入手的版本加入願望清單。
 
-## 下載 0.5.1
+## 下載 0.5.2
 
 | 平台 | 安裝檔 | 安裝方式 |
 | --- | --- | --- |
-| Windows x64 | [下載 Windows 安裝程式](https://github.com/SpencerFang0617/NSVault/releases/download/v0.5.1/NSVault-Windows-0.5.1-x64-setup.exe) | 連按兩下 EXE，依安裝精靈完成安裝。 |
+| Windows x64 | [下載 Windows 安裝程式 (MSI)](https://github.com/SpencerFang0617/NSVault/releases/download/v0.5.2/NSVault-Windows-0.5.2-x64.msi) | 連按兩下 MSI，依正體中文安裝精靈將程式安裝至 `C:\Program Files\NS Vault Preview\`。 |
 
-已安裝舊版的使用者可在「設定 → 版本」檢查更新，或從 [Releases 頁面](https://github.com/SpencerFang0617/NSVault/releases) 下載新版安裝檔覆蓋安裝，亦可於 [GitHub Actions](https://github.com/SpencerFang0617/NSVault/actions) 下載每次建置的產物。
+為了縮減安裝檔體積，本版 MSI 僅包含應用程式本體與 3D 模型；完整的遊戲封面圖庫（`NSVault-Windows-0.5.2-covers.tar`）會在首次啟動時自動從 GitHub Releases 下載並驗證 SHA-256 後快取至 `%LOCALAPPDATA%\app.nsvault.preview\covers\`（未下載前仍可正常離線顯示卡匣文字封面，亦可在「設定 → 版本」手動下載或重新下載）。
+
+已安裝舊版的使用者可在「設定 → 版本」檢查更新，或從 [Releases 頁面](https://github.com/SpencerFang0617/NSVault/releases) 下載新版 MSI 覆蓋安裝，亦可於 [GitHub Actions](https://github.com/SpencerFang0617/NSVault/actions) 下載每次建置的產物。
 
 Windows 安裝檔尚未使用 Authenticode 數位簽章，首次執行時系統可能會跳出安全性提示；各版本頁面亦提供 `SHA256SUMS.txt` 供驗證檔案完整性。
 
@@ -26,7 +28,7 @@ Windows 安裝檔尚未使用 Authenticode 數位簽章，首次執行時系統�
 
 ## 從原始碼建置（Windows x64）
 
-本儲存庫已內建 GitHub Actions 工作流程（[build-windows.yml](.github/workflows/build-windows.yml)），可在雲端自動完成封面驗證、測試與 Windows NSIS 安裝檔打包；詳細本機建置指令請見 [Windows 建置說明](windows/README.md)。
+本儲存庫已內建 GitHub Actions 工作流程（[build-windows.yml](.github/workflows/build-windows.yml)），可在雲端自動完成封面驗證、測試與 Windows MSI 安裝檔打包；詳細本機建置指令請見 [Windows 建置說明](windows/README.md)。
 
 ```sh
 git clone https://github.com/SpencerFang0617/NSVault.git
@@ -34,7 +36,7 @@ cd NSVault
 bash macOS/prepare-covers.sh
 cd windows
 npm ci
-npm run tauri -- build --target x86_64-pc-windows-msvc --bundles nsis
+npm run tauri -- build --target x86_64-pc-windows-msvc --bundles msi
 ```
 
 ## 授權條款

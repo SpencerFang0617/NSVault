@@ -7,12 +7,15 @@ use windows_sys::Win32::System::SystemInformation::GetSystemDirectoryW;
 #[derive(Default)]
 pub struct UpdateState(Mutex<Option<Release>>);
 
-fn curl() -> Result<Command, String> {
+pub(crate) fn system_dir() -> Result<PathBuf, String> {
     let mut buffer = [0u16; 32768];
     let len = unsafe { GetSystemDirectoryW(buffer.as_mut_ptr(), buffer.len() as u32) } as usize;
     if len == 0 || len >= buffer.len() { return Err("Windows system directory unavailable".into()); }
-    let dir = PathBuf::from(std::ffi::OsString::from_wide(&buffer[..len]));
-    let mut cmd = Command::new(dir.join("curl.exe"));
+    Ok(PathBuf::from(std::ffi::OsString::from_wide(&buffer[..len])))
+}
+
+pub(crate) fn curl() -> Result<Command, String> {
+    let mut cmd = Command::new(system_dir()?.join("curl.exe"));
     cmd.creation_flags(0x08000000).args(["--disable", "--fail", "--silent", "--show-error", "--location",
         "--proto", "=https", "--proto-redir", "=https", "--connect-timeout", "15",
         "--user-agent", concat!("NSVault-Windows/", env!("CARGO_PKG_VERSION"))]);
@@ -60,12 +63,13 @@ fn launch_installer(release: &Release, cache: PathBuf) -> Result<(), String> {
             .arg(&release.url).status().map_err(|e| e.to_string())?;
         if status.success() { Ok(()) } else { Err("Download failed".to_owned()) }
     })?;
-    Command::new(installer).args(["/P", "/UPDATE", "/R"]).spawn().map_err(|e| e.to_string())?;
+    let msiexec = system_dir()?.join("msiexec.exe");
+    Command::new(msiexec).arg("/i").arg(&installer).arg("/passive").spawn().map_err(|e| e.to_string())?;
     Ok(())
 }
 
 #[tauri::command]
-pub async fn install_update(app: tauri::AppHandle, state: tauri::State<'_, UpdateState>, version: String) -> Result<(), String> {
+pub async fn install_update(app: tauri::AppHandle, state: tauri::State<'_, UpdateState>, version: String) -> Result<Value, String> {
     let cache = app.path().app_cache_dir().map_err(|e| e.to_string())?;
     let candidate = {
         let mut saved = state.0.lock().map_err(|e| e.to_string())?;
@@ -75,6 +79,6 @@ pub async fn install_update(app: tauri::AppHandle, state: tauri::State<'_, Updat
     let retry = candidate.clone();
     let result = tauri::async_runtime::spawn_blocking(move || launch_installer(&candidate, cache))
         .await.map_err(|e| e.to_string())?;
-    if result.is_ok() { app.exit(0); } else { *state.0.lock().map_err(|e| e.to_string())? = Some(retry); }
-    result
+    if result.is_ok() { app.exit(0); Ok(json!({"started": true})) }
+    else { *state.0.lock().map_err(|e| e.to_string())? = Some(retry); result.map(|()| Value::Null) }
 }

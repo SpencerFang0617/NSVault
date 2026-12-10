@@ -19,7 +19,7 @@ pub fn latest_in(releases: &[Value]) -> Option<Release> {
         let tag = release["tag_name"].as_str()?;
         let version = Version::parse(tag.strip_prefix('v').unwrap_or(tag)).ok()?;
         if !version.pre.is_empty() || !version.build.is_empty() { return None; }
-        let filename = format!("NSVault-Windows-{version}-x64-setup.exe");
+        let filename = format!("NSVault-Windows-{version}-x64.msi");
         let url = format!("https://github.com/{REPO}/releases/download/{tag}/{filename}");
         let asset = release["assets"].as_array()?.iter().find(|asset|
             asset["name"] == filename && asset["browser_download_url"] == url && asset["state"] == "uploaded")?;
@@ -51,7 +51,7 @@ pub fn clean_installed(cache: &Path, installed: &Version) {
     for entry in entries.flatten() {
         let name = entry.file_name();
         let Some(version) = name.to_str().and_then(|n| n.strip_prefix("NSVault-Windows-"))
-            .and_then(|n| n.strip_suffix("-x64-setup.exe")).and_then(|v| Version::parse(v).ok())
+            .and_then(|n| n.strip_suffix("-x64.msi")).and_then(|v| Version::parse(v).ok())
         else { continue; };
         if version <= *installed { let _ = fs::remove_file(entry.path()); }
     }
@@ -68,7 +68,7 @@ pub fn stage_installer(
         return Err("Missing installer digest or size".into());
     }
     fs::create_dir_all(&work).map_err(|e| e.to_string())?;
-    let filename = format!("NSVault-Windows-{}-x64-setup.exe", release.version);
+    let filename = format!("NSVault-Windows-{}-x64.msi", release.version);
     let partial = work.join(format!("{filename}.{}.part", std::process::id()));
     let installer = work.join(filename);
     let result = (|| {
@@ -87,7 +87,7 @@ mod tests {
     use super::*;
     use serde_json::json;
     fn fixture(version: &str) -> Value {
-        let name = format!("NSVault-Windows-{version}-x64-setup.exe");
+        let name = format!("NSVault-Windows-{version}-x64.msi");
         json!({"tag_name": format!("v{version}"), "prerelease": false, "draft": false,
             "assets": [{"name":name,"browser_download_url": format!("https://github.com/{REPO}/releases/download/v{version}/{name}"),
                 "state":"uploaded","size":3,"digest":"sha256:ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"}]})
@@ -97,7 +97,7 @@ mod tests {
         let mut preview = fixture("9.0.0"); preview["prerelease"] = json!(true);
         let mut draft = fixture("8.0.0"); draft["draft"] = json!(true);
         let mut mac = fixture("7.0.0"); mac["assets"][0]["name"] = json!("NSVault-7.0.0.zip");
-        let mut external = fixture("6.0.0"); external["assets"][0]["browser_download_url"] = json!("https://example.org/test.exe");
+        let mut external = fixture("6.0.0"); external["assets"][0]["browser_download_url"] = json!("https://example.org/test.msi");
         let invalid = [preview,draft,mac,external];
         assert!(latest_in(&invalid).is_none());
         let mut list = invalid.to_vec(); list.extend([fixture("0.3.0"),fixture("0.2.10")]);
@@ -111,11 +111,11 @@ mod tests {
         let release = latest_in(&[fixture("0.3.0")]).unwrap();
         assert!(stage_installer(&release, &cache, |p| fs::write(p, b"bad").map_err(|e| e.to_string())).is_err());
         assert_eq!(fs::read_dir(cache.join("updates")).unwrap().count(), 0);
-        let exe = stage_installer(&release, &cache, |p| fs::write(p, b"abc").map_err(|e| e.to_string())).unwrap();
+        let msi = stage_installer(&release, &cache, |p| fs::write(p, b"abc").map_err(|e| e.to_string())).unwrap();
         clean_installed(&cache, &Version::new(0,2,0));
-        assert_eq!(fs::read(&exe).unwrap(), b"abc");
+        assert_eq!(fs::read(&msi).unwrap(), b"abc");
         clean_installed(&cache, &release.version);
-        assert!(!exe.exists());
+        assert!(!msi.exists());
         fs::remove_dir(cache.join("updates")).unwrap();
         fs::remove_dir(cache).unwrap();
     }

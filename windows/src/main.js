@@ -57,7 +57,7 @@ function releaseInfo(row){
   section.append(link);return section;
 }
 localize();preferences();
-$('shelfTitle').textContent=heading;$('appVersion').textContent=version;setupUpdates();
+$('shelfTitle').textContent=heading;$('appVersion').textContent=version;setupUpdates(refreshImages);
 bindJsonExport($('exportDiagnostics'),'diagnostics','NSVault-diagnostics.json',()=>diagnosticsJSON(version));
 $('settingsOpen').onclick=()=>$('settings').showModal();
 for (const close of document.querySelectorAll('button.dismiss')) {

@@ -14,6 +14,7 @@ def check(browser, url, scheme, version):
       window.failInstall = true;
       window.__TAURI_INTERNALS__ = {invoke: async (cmd, args) => {
         if (cmd === 'local_sync') return JSON.stringify({Revision:0, AlbumRevision:0, peers:[]});
+        if (cmd === 'covers_status') return {ready:true};
         window.calls.push([cmd, args]);
         if (cmd === 'install_update') {
           if (window.failInstall) throw Error('download');

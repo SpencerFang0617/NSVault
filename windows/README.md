@@ -1,12 +1,12 @@
-# NS Vault Windows 0.5.1
+# NS Vault Windows 0.5.2
 
-[下載 Windows 0.5.1 x64 安裝程式](https://github.com/SpencerFang0617/NSVault/releases/download/v0.5.1/NSVault-Windows-0.5.1-x64-setup.exe)。已安裝舊版可直接執行安裝程式升級。
+[下載 Windows 0.5.2 x64 安裝程式 (MSI)](https://github.com/SpencerFang0617/NSVault/releases/download/v0.5.2/NSVault-Windows-0.5.2-x64.msi)。
+
+本版改採微軟標準 64 位元 **Windows Installer (`.msi`)**，預設安裝至 `C:\Program Files\NS Vault Preview\`，使用者資料與封面快取則依微軟規範存放於 `%LOCALAPPDATA%\app.nsvault.preview\`。完整遊戲封面圖庫（`NSVault-Windows-0.5.2-covers.tar`）會在首次啟動時自動從 GitHub Releases 下載並驗證 SHA-256，大幅縮小 MSI 安裝包體積。
 
 展示架初次開啟時有七張可編輯的範例卡匣。在左側切換「展示架」與「願望清單」，或從頂部進入「發售時間軸」。左右拖曳、滾動滑鼠滾輪或按方向鍵可切換展示的卡匣，點選置中卡匣可檢視 3D 模型。
 
 新增卡匣可依遊戲名稱、別名、實體版本或卡匣編號搜尋。收藏可記錄實付價、目標價、購買日期、通路與備註；從願望清單轉入收藏時會保留實體版本與目標價。
-
-設定中可調整外觀、語言、封面顯示方式與操作音效、檢查更新或開啟專案首頁。匯入備份時會先預覽新增筆數，再與現有收藏及願望清單合併。
 
 ## Windows x64 建置
 
@@ -17,7 +17,7 @@ export PYTHONUTF8=1
 bash macOS/prepare-covers.sh
 cd windows
 npm ci
-npm run tauri -- build --target x86_64-pc-windows-msvc --bundles nsis
+npm run tauri -- build --target x86_64-pc-windows-msvc --bundles msi
 ```
 
-安裝程式位於 `src-tauri/target/x86_64-pc-windows-msvc/release/bundle/nsis/`。正式發佈時可使用 `vX.Y.Z` 標籤觸發 GitHub Actions 自動打包並上傳至 GitHub Release（產物命名為 `NSVault-Windows-X.Y.Z-x64-setup.exe`）。Windows 用戶端會在冷啟動與手動檢查時查找新版，並在啟動安裝程式前核對檔案的 SHA-256。
+安裝程式位於 `src-tauri/target/x86_64-pc-windows-msvc/release/bundle/msi/`。正式發佈時可使用 `vX.Y.Z` 標籤觸發 GitHub Actions 自動打包並上傳至 GitHub Release（產物命名為 `NSVault-Windows-X.Y.Z-x64.msi` 與 `NSVault-Windows-X.Y.Z-covers.tar`）。Windows 用戶端會在冷啟動與手動檢查時查找新版，並在啟動 `msiexec` 升級前核對檔案的 SHA-256。
