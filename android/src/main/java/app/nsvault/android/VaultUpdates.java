@@ -25,7 +25,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 final class VaultUpdates {
-    static final String REPO = "GuLu-Mi/NSVault";
+    static final String REPO = "SpencerFang0617/NSVault";
     private static final Pattern APK = Pattern.compile("NSVault-Android-([0-9]{1,6}\\.[0-9]{1,6}\\.[0-9]{1,6})\\.apk");
     private final VaultActivity activity;
     private final DownloadManager downloads;

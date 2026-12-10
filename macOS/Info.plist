@@ -35,7 +35,7 @@
 	<key>NSPrincipalClass</key>
 	<string>NSApplication</string>
 	<key>SUFeedURL</key>
-	<string>https://raw.githubusercontent.com/GuLu-Mi/NSVault/main/updates/appcast.xml</string>
+	<string>https://raw.githubusercontent.com/SpencerFang0617/NSVault/main/updates/appcast.xml</string>
 	<key>SUPublicEDKey</key>
 	<string>7gr/Z49s/GCGCxeJIPMM4kmsS1pcDn59BDf9ebAE72w=</string>
 	<key>SUEnableAutomaticChecks</key>

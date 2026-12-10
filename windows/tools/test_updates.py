@@ -24,7 +24,7 @@ def check(browser, url, scheme, version):
     page.goto(url)
     page.locator('#settingsOpen').click()
     expect(page.locator('#appVersion')).to_have_text(version)
-    address = 'https://github.com/GuLu-Mi/NSVault'
+    address = 'https://github.com/SpencerFang0617/NSVault'
     link = page.get_by_role('link', name='项目主页 ' + address, exact=True)
     expect(link).to_have_attribute('href', address)
     expect(link.get_by_text(address, exact=True)).to_be_visible()

@@ -291,7 +291,7 @@ struct SettingsSection<Content: View>: View {
 }
 
 private struct VersionSettings: View {
-  private static let projectHomepage = URL(string: "https://github.com/GuLu-Mi/NSVault")!
+  private static let projectHomepage = URL(string: "https://github.com/SpencerFang0617/NSVault")!
   @ObservedObject private var updates = VaultUpdates.shared
   let language: GameTitleLanguage
 

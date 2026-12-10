@@ -1,0 +1,153 @@
+name: Build Windows
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*.*.*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.24'
+          cache-dependency-path: sync/go.sum
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: windows/package-lock.json
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Python Pillow
+        run: python -m pip install --upgrade pip pillow
+
+      - name: Set up Rust (MSVC)
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc
+
+      - name: Cache Rust dependencies
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: windows/src-tauri
+
+      - name: Ensure verified cover archive in fork release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag="covers-0.5.0"
+          name="NSVault-Covers-0.5.0.tar"
+          checksum="4bd630d480325939be1d1e98b4d83ae6974650e7f1aa0326e77888b954b5c94a"
+          if gh release view "$tag" --repo "${{ github.repository }}" --json assets --jq '.assets[].name' 2>/dev/null | grep -Fxq "$name"; then
+            echo "Cover archive already mirrored in ${{ github.repository }} ($tag)."
+            exit 0
+          fi
+          mkdir -p .build/covers
+          curl --fail --location --retry 2 -o ".build/covers/$name" "https://github.com/GuLu-Mi/NSVault/releases/download/v0.5.0/$name"
+          echo "$checksum  .build/covers/$name" | sha256sum -c -
+          python - ".build/covers/$name" <<'PY'
+          import sys, tarfile
+          from pathlib import PurePosixPath
+
+          with tarfile.open(sys.argv[1], "r:*") as tf:
+              for member in tf.getmembers():
+                  p = PurePosixPath(member.name)
+                  if p.is_absolute() or ".." in p.parts:
+                      raise SystemExit(f"Unsafe path in archive: {member.name}")
+                  if member.isdir():
+                      continue
+                  if not member.isreg():
+                      raise SystemExit(f"Non-regular entry in archive: {member.name}")
+                  if p.parts[0] not in ("assets", "catalog") or p.suffix.lower() != ".webp":
+                      raise SystemExit(f"Unexpected file in cover archive: {member.name}")
+          print("Cover archive contents verified: regular .webp images only.")
+          PY
+          if ! gh release view "$tag" --repo "${{ github.repository }}" >/dev/null 2>&1; then
+            gh release create "$tag" ".build/covers/$name" \
+              --repo "${{ github.repository }}" \
+              --prerelease \
+              --title "Cover Artwork 0.5.0" \
+              --notes "Verified mirror of NSVault-Covers-0.5.0.tar (SHA-256: $checksum)."
+          else
+            gh release upload "$tag" ".build/covers/$name" --repo "${{ github.repository }}" --clobber
+          fi
+
+      - name: Cache cover assets
+        uses: actions/cache@v4
+        with:
+          path: .build/covers
+          key: covers-4bd630d480325939be1d1e98b4d83ae6974650e7f1aa0326e77888b954b5c94a
+
+      - name: Prepare cover assets
+        run: bash macOS/prepare-covers.sh
+
+      - name: Run Go sync tests
+        run: (cd sync && go test ./...)
+
+      - name: Install Windows frontend dependencies
+        run: (cd windows && npm ci)
+
+      - name: Build Windows installer (NSIS)
+        run: (cd windows && npm run tauri -- build --target x86_64-pc-windows-msvc --bundles nsis)
+
+      - name: Run Rust unit tests
+        run: (cd windows/src-tauri && cargo test --target x86_64-pc-windows-msvc)
+
+      - name: Stage build artifacts
+        run: |
+          set -euo pipefail
+          version=$(node -p "require('./windows/package.json').version")
+          mkdir -p .build/artifacts/portable/binaries
+          installer=$(find windows/src-tauri/target/x86_64-pc-windows-msvc/release/bundle/nsis -maxdepth 1 -name '*.exe' | head -n 1)
+          test -n "$installer"
+          cp "$installer" ".build/artifacts/NSVault-Windows-${version}-x64-setup.exe"
+          cp "windows/src-tauri/target/x86_64-pc-windows-msvc/release/nsvault-preview.exe" ".build/artifacts/portable/"
+          cp "windows/src-tauri/binaries/vault-sync.exe" ".build/artifacts/portable/binaries/"
+          sha256sum ".build/artifacts/NSVault-Windows-${version}-x64-setup.exe" ".build/artifacts/portable/nsvault-preview.exe" ".build/artifacts/portable/binaries/vault-sync.exe" > .build/artifacts/SHA256SUMS.txt
+          cat .build/artifacts/SHA256SUMS.txt
+
+      - name: Upload Windows build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: nsvault-windows-x64
+          path: .build/artifacts/**
+
+      - name: Publish GitHub Release on version tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag="${GITHUB_REF_NAME}"
+          version="${tag#v}"
+          setup=".build/artifacts/NSVault-Windows-${version}-x64-setup.exe"
+          test -f "$setup"
+          if gh release view "$tag" --repo "${{ github.repository }}" >/dev/null 2>&1; then
+            gh release upload "$tag" "$setup" ".build/artifacts/SHA256SUMS.txt" --repo "${{ github.repository }}" --clobber
+          else
+            gh release create "$tag" "$setup" ".build/artifacts/SHA256SUMS.txt" \
+              --repo "${{ github.repository }}" \
+              --title "NS Vault $version" \
+              --generate-notes
+          fi

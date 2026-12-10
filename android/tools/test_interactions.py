@@ -183,7 +183,7 @@ def check_interactions(apk):
             page.locator("#settingsBtn").tap()
             page.locator(f"#options [data-theme={theme}]").tap()
             link = page.locator("#options a.project-link")
-            address = "https://github.com/GuLu-Mi/NSVault"
+            address = "https://github.com/SpencerFang0617/NSVault"
             expect(link).to_have_attribute("href", address)
             expect(link.get_by_text(address, exact=True)).to_be_visible()
             page.locator("#options [data-close]").tap()

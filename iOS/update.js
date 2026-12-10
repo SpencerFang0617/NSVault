@@ -13,7 +13,7 @@ button.onclick = async () => {
   button.disabled = true;
   note.textContent = t('正在检测更新…');
   try {
-    const endpoint = 'https://api.github.com/repos/GuLu-Mi/NSVault/releases';
+    const endpoint = 'https://api.github.com/repos/SpencerFang0617/NSVault/releases';
     let newest;
     for (let page = 1; ; page++) {
       const response = await fetch(endpoint + '?per_page=100&page=' + page, {cache:'no-store'});
@@ -31,7 +31,7 @@ button.onclick = async () => {
     if (!newest) note.textContent = unpublished[language] || unpublished.en;
     else if (newest.localeCompare(version,'en',{numeric:true}) <= 0) note.textContent = t('已是最新版本');
     else {
-      releaseURL = 'https://github.com/GuLu-Mi/NSVault/releases/tag/v' + newest;
+      releaseURL = 'https://github.com/SpencerFang0617/NSVault/releases/tag/v' + newest;
       note.textContent = t('发现新版本') + ' ' + newest;
       button.textContent = t('项目主页') + ' ↗';
     }

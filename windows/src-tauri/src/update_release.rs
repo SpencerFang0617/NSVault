@@ -3,7 +3,7 @@ use serde_json::Value;
 use sha2::{Digest, Sha256};
 use std::{fs, io::{self, Read}, path::{Path, PathBuf}};
 
-pub const REPO: &str = "GuLu-Mi/NSVault";
+pub const REPO: &str = "SpencerFang0617/NSVault";
 
 #[derive(Clone)]
 pub struct Release {

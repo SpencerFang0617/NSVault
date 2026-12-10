@@ -72,7 +72,7 @@ fn main() {
                 return true;
             }
             let source = matches!(url.host_str(),Some("docs.google.com" | "www.nintendo.co.jp" | "www.nintendo.com" | "www.layton.jp" | "www.spike-chunsoft.co.jp"));
-            if url.scheme() != "https" || !(source || url.as_str() == "https://github.com/GuLu-Mi/NSVault") {
+            if url.scheme() != "https" || !(source || url.as_str() == "https://github.com/SpencerFang0617/NSVault") {
                 return false;
             }
             use std::ptr::{null, null_mut};
