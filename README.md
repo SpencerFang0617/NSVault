@@ -2,13 +2,13 @@
 
 一套用來管理 Nintendo Switch 與 Nintendo Switch 2 實體卡匣的收藏工具，可在展示架上瀏覽收藏、旋轉檢視 3D 卡匣背面，或將想入手的版本加入願望清單。
 
-## 下載 0.5.2
+## 下載 0.5.3
 
 | 平台 | 安裝檔 | 安裝方式 |
 | --- | --- | --- |
-| Windows x64 | [下載 Windows 安裝程式 (MSI)](https://github.com/SpencerFang0617/NSVault/releases/download/v0.5.2/NSVault-Windows-0.5.2-x64.msi) | 連按兩下 MSI，依正體中文安裝精靈將程式安裝至 `C:\Program Files\NS Vault Preview\`。 |
+| Windows x64 | [下載 Windows 安裝程式 (MSI)](https://github.com/SpencerFang0617/NSVault/releases/download/v0.5.3/NSVault-Windows-0.5.3-x64.msi) | 連按兩下 MSI，依正體中文安裝精靈將程式安裝至 `C:\Program Files\NS Vault Preview\`。 |
 
-為了縮減安裝檔體積，本版 MSI 僅包含應用程式本體與 3D 模型；完整的遊戲封面圖庫（`NSVault-Windows-0.5.2-covers.tar`）會在首次啟動時自動從 GitHub Releases 下載並驗證 SHA-256 後快取至 `%LOCALAPPDATA%\app.nsvault.preview\covers\`（未下載前仍可正常離線顯示卡匣文字封面，亦可在「設定 → 版本」手動下載或重新下載）。
+為了縮減安裝檔體積，本版 MSI 僅包含應用程式本體與 3D 模型；完整的遊戲封面圖庫（`NSVault-Windows-0.5.3-covers.tar`）會在首次啟動時自動從 GitHub Releases 下載並驗證 SHA-256 後快取至 `%LOCALAPPDATA%\app.nsvault.preview\covers\`（未下載前仍可正常離線顯示卡匣文字封面，亦可在「設定 → 版本」手動下載或重新下載）。
 
 已安裝舊版的使用者可在「設定 → 版本」檢查更新，或從 [Releases 頁面](https://github.com/SpencerFang0617/NSVault/releases) 下載新版 MSI 覆蓋安裝，亦可於 [GitHub Actions](https://github.com/SpencerFang0617/NSVault/actions) 下載每次建置的產物。
 

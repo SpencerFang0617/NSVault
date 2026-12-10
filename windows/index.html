@@ -111,38 +111,37 @@
  </section>
  <section id="recordFields" hidden>
   <div class="chosen-game"><strong id="gameName"></strong><button type="button" id="pickGame">返回選擇遊戲</button></div>
-  <div class="edition-rows">
+  <div class="editor-generation">
    <fieldset class="form-row"><legend class="sr-only">卡匣世代</legend><span>卡匣世代</span><div id="gen" class="choices"></div></fieldset>
    <button id="fanPreview" type="button">預覽同人封面</button>
   </div>
   <div id="editionFields" hidden>
    <div class="form-row"><label id="marketLabel" for="market">卡匣地區</label><button id="market" class="picker" type="button" role="combobox" aria-labelledby="marketLabel market" aria-haspopup="listbox" aria-expanded="false"></button></div>
    <div id="packagingField" class="form-row" hidden><label id="editionPresetLabel" for="editionPreset">包裝版本</label><input type="hidden" id="physicalEdition"><button type="button" class="picker" id="editionPreset" aria-haspopup="listbox" aria-labelledby="editionPresetLabel editionPreset"></button></div>
-   <div class="card-preview"><span id="cardFormat"></span><code id="cardNumber"></code></div>
-   <p id="cardCodeHint" class="form-hint" hidden></p>
+   <div class="editor-code"><span id="cardFormat"></span><code id="cardNumber"></code></div>
+   <p id="cardCodeHint" class="editor-hint" hidden></p>
    <details id="printedCorrection">
     <summary>依實體卡匣校正編號</summary>
     <input id="printed" list="knownCodes" placeholder="輸入卡面完整編號" aria-label="輸入卡面完整編號"><datalist id="knownCodes"></datalist>
    </details>
-   <p id="duplicateHint" class="form-hint" hidden></p>
   </div>
+  <p id="duplicateHint" class="editor-hint" hidden></p>
   <div id="targetReference" class="form-row editor-hint" hidden><span>目標價</span><output id="targetQuote"></output></div>
-  <div class="form-row"><label id="amountLabel" for="amount"></label><div class="money-field">
-   <span id="unitLabel" class="sr-only">幣別</span><button id="unit" class="picker" type="button" role="combobox" aria-labelledby="unitLabel unit" aria-haspopup="listbox" aria-expanded="false"></button>
-   <input id="amount" type="number" step="0.01" min="0" placeholder="選填"></div></div>
+  <div class="form-row"><label id="amountLabel" for="amount"></label><div class="money-entry">
+    <span id="unitLabel" class="sr-only">幣別</span><button id="unit" class="picker" type="button" role="combobox" aria-labelledby="unitLabel unit" aria-haspopup="listbox" aria-expanded="false"></button>
+    <input id="amount" type="number" step="0.01" min="0" placeholder="選填"></div></div>
   <div id="purchaseFields">
    <div class="form-row"><span>上架日期</span><input id="addedAt" type="date"></div>
    <div class="form-row"><span>購買日期</span><input id="acquired" type="date"></div>
    <input id="source" placeholder="購買通路（選填）" aria-label="購買通路（選填）">
    <textarea id="note" rows="1" placeholder="備註（選填）" aria-label="備註（選填）"></textarea>
   </div>
-  <p id="formError" class="form-error" role="alert"></p>
+  <p id="formError" role="alert"></p>
  </section>
  </div>
  <footer class="actions editor-actions"><button id="customAdd" type="button">自訂卡匣</button><button id="cancel" type="button">取消</button><button id="saveCard" type="submit">儲存</button></footer>
+ <div id="pickerMenu" popover="manual" role="listbox" tabindex="-1"></div>
 </form></dialog>
 <dialog id="artPreview" class="sheet"><div class="sheet-header"><h2>預覽同人封面</h2><button class="dismiss" aria-label="關閉"></button></div><div id="previewFace"><figure><div id="previewOriginal"></div><figcaption>原版封面</figcaption></figure><figure><div id="previewFan"></div><figcaption>同人封面</figcaption></figure></div></dialog>
 <dialog id="confirmation" class="sheet"><h2 id="confirmTitle"></h2><p id="confirmBody"></p><form method="dialog" class="actions"><button value="cancel">取消</button><button id="confirmAction" value="ok"></button></form></dialog>
-<script type="module" src="./src/main.js"></script>
-</body>
-</html>
+<script type="module" src="/src/main.js"></script></body></html>
